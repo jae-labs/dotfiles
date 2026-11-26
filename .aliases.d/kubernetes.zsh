@@ -74,7 +74,6 @@ _kubesync_aws() {
   export AWS_PROFILE="$profile"
   export AWS_REGION="$region"
   export AWS_DEFAULT_REGION="$region"
-  _awssm_load_cached_creds "$profile"
   _awssm_persist "$region" "$profile"
 }
 autoload -Uz add-zsh-hook

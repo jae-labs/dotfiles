@@ -1,8 +1,13 @@
 # List EC2 instances in a human-readable table.
-alias adesci="aws ec2 describe-instances | jq -r '([\"name\",\"state\",\"id\",\"az\",\"priv_ip\",\"pub_ip\",\"ca\",\"type\"] | (., map(length*\"-\"))), (.Reservations[].Instances[] | [(.Tags // {} | from_entries | .Name), .State.Name, .InstanceId, .Placement.AvailabilityZone, .PrivateIpAddress, .PublicIpAddress // \"NULL\", .LaunchTime, .InstanceType]) | @csv' | sed -e 's/,,/,\"NULL\",/g' -e 's/,/  |  /g' -e 's/^/|  /g' -e 's/$/  |/g' -e 's/\"//g' | column -t"
+alias adesci="aws ec2 describe-instances | jq -r '([\"name\",\"state\",\"id\",\"az\",\"priv_ip\",\"priv_name\",\"pub_ip\",\"ca\",\"type\"] | (., map(length*\"-\"))), (.Reservations[].Instances[] | [(.Tags // {} | from_entries | .Name), .State.Name, .InstanceId, .Placement.AvailabilityZone, .PrivateIpAddress, .PrivateDnsName, .PublicIpAddress // \"NULL\", .LaunchTime, .InstanceType]) | @csv' | sed -e 's/,,/,\"NULL\",/g' -e 's/,/  |  /g' -e 's/^/|  /g' -e 's/$/  |/g' -e 's/\"//g' | column -t"
 
 # Login to AWS SSO
 alias alogin="aws-sso login"
+
+# Log out from AWS SSO
+alogout() {
+    rm -rf ~/.aws/cli/cache/* ~/.aws/sso/cache/* ~/.cache/awssm/*
+}
 
 # Open the AWS SSO console for a selected profile.
 acon() {
@@ -37,7 +42,6 @@ _awssm_reapply() {
     unset AWS_SESSION_TOKEN
     unset ${(k)parameters[(I)AWS_SSO*]} 2>/dev/null
     export AWS_PROFILE="$selector"
-    _awssm_load_cached_creds "$selector"
   fi
 }
 
@@ -49,25 +53,6 @@ _awssm_config_get() {
     /^\[/ { in_default=0 }
     in_default && $1 == key { print $3; exit }
   ' ~/.aws/config
-}
-
-# Cache exported credentials on disk, trusting the cache until its embedded
-# AWS_CREDENTIAL_EXPIRATION is actually close to expiring (no fixed TTL) —
-# avoids re-invoking the aws CLI (~250ms startup) on every shell start.
-_awssm_load_cached_creds() {
-  local selector="$1"
-  local cache_file="$HOME/.cache/awssm/${selector}.env"
-  mkdir -p "${cache_file:h}"
-  if [[ -f "$cache_file" ]]; then
-    local expiry=$(awk -F= '/AWS_CREDENTIAL_EXPIRATION/{print $2}' "$cache_file")
-    local expiry_epoch=$(date -j -u -f "%Y-%m-%dT%H:%M:%S" "${expiry%%+*}" +%s 2>/dev/null)
-    if [[ -n "$expiry_epoch" ]] && (( expiry_epoch - $(date +%s) > 300 )); then
-      source "$cache_file"
-      return
-    fi
-  fi
-  aws configure export-credentials --format env --profile "$selector" > "$cache_file" 2>/dev/null
-  source "$cache_file"
 }
 
 # Set AWS Profile and Region interactively.
@@ -90,7 +75,6 @@ awssm() {
     unset AWS_SESSION_TOKEN
     unset ${(k)parameters[(I)AWS_SSO*]} 2>/dev/null
     export AWS_PROFILE="$profile"
-    eval $(aws configure export-credentials --format env)
   fi
   _awssm_persist "$region" "$profile"
 }

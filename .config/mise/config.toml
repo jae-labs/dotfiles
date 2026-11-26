@@ -148,3 +148,4 @@ sqlite = "3.53.4"
 [settings]
 auto_install = true
 idiomatic_version_file_enable_tools = ["go", "node", "python", "uv", "awscli", "terraform"]
+#idiomatic_version_file_ignore_minimum_versions = true
