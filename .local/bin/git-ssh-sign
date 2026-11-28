@@ -1,12 +1,22 @@
 #!/bin/sh
 # git-ssh-sign: Wrapper script for Git SSH commit signing.
-# Delegates to 1Password's op-ssh-sign if available,
-# otherwise falls back to ssh-keygen (Git's default SSH signer).
+# Use an explicitly configured SSH agent, or fall back to the installed
+# 1Password signer or a local Bitwarden agent when no agent is configured.
 
 OP_SSH_SIGN="/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+BITWARDEN_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+BITWARDEN_STORE_SOCK="$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
 
-if [ -x "$OP_SSH_SIGN" ]; then
-    exec "$OP_SSH_SIGN" "$@"
-else
+if [ -n "${SSH_AUTH_SOCK:-}" ]; then
     exec ssh-keygen "$@"
+elif [ -x "$OP_SSH_SIGN" ]; then
+    exec "$OP_SSH_SIGN" "$@"
+elif [ -S "$BITWARDEN_SOCK" ]; then
+    SSH_AUTH_SOCK="$BITWARDEN_SOCK"
+    export SSH_AUTH_SOCK
+elif [ -S "$BITWARDEN_STORE_SOCK" ]; then
+    SSH_AUTH_SOCK="$BITWARDEN_STORE_SOCK"
+    export SSH_AUTH_SOCK
 fi
+
+exec ssh-keygen "$@"

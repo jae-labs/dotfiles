@@ -90,8 +90,7 @@
     # Default: gpg, enables SSH signing
     format = ssh
 
-# Use a wrapper script that delegates to 1Password's op-ssh-sign if available,
-# otherwise falls back to the default ssh-keygen signing
+# Use the configured SSH agent, 1Password, or an available Bitwarden agent.
 [gpg "ssh"]
     program = "~/.local/bin/git-ssh-sign"
 
