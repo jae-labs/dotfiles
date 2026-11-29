@@ -39,10 +39,6 @@ If you have feedback, suggestions, or improvements, please feel free to open an 
 
 See [CONTRIBUTING.md](https://github.com/jae-labs/dotfiles?tab=contributing-ov-file).
 
-## Agent Notes
-
-See [AGENTS.md](AGENTS.md).
-
 ## License
 
 See [LICENSE](LICENSE).
