@@ -144,6 +144,7 @@ bottom = "0.14.9"
 
 # Databases
 sqlite = "3.53.4"
+"ubi:incident-io/inc" = "latest"
 
 [settings]
 auto_install = true

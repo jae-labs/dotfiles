@@ -1,5 +1,13 @@
 # Dotfiles
 
+<p align="center">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/dotfiles" alt="License"></a>
+<a href="https://github.com/jae-labs/dotfiles/issues"><img src="https://img.shields.io/github/issues/jae-labs/dotfiles" alt="GitHub issues"></a>
+<a href="https://github.com/jae-labs/dotfiles/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/dotfiles" alt="GitHub stars"></a>
+<a href="https://github.com/jae-labs/dotfiles/network"><img src="https://img.shields.io/github/forks/jae-labs/dotfiles" alt="GitHub forks"></a>
+<a href="https://buymeacoffee.com/luiz1361"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-orange.svg?logo=buymeacoffee" alt="Buy Me A Coffee"></a>
+</p>
+
 My personal dotfiles configuration for macOS.
 
 ## Disclaimer
