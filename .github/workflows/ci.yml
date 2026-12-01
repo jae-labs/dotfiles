@@ -1,0 +1,31 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check Zsh syntax
+        run: |
+          git ls-files -z '*.zsh' '.zshrc' | while IFS= read -r -d '' file; do
+            zsh -n "$file"
+          done
+      - name: Check shell script syntax
+        run: |
+          git ls-files -z '*.sh' | while IFS= read -r -d '' file; do
+            bash -n "$file"
+          done
+      - name: Test SSH signing helper
+        run: python3 -m unittest discover -s tests -v
