@@ -58,3 +58,53 @@ jobs:
           done
       - name: Test SSH signing helper
         run: python3 -m unittest discover -s tests -v
+      - name: Check Neovim Lua formatting (StyLua)
+        run: |
+          archive="$RUNNER_TEMP/stylua-2.6.0.zip"
+          curl -fsSL --retry 3 -o "$archive" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-x86_64.zip
+          printf '%s  %s\n' a485f72bbfa22e4642e77a84b5edc2611a5cab7477b34e2e709dd8f78e919895 "$archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/stylua-2.6.0"
+          git ls-files -z -- ':(glob).config/nvim/**/*.lua' ':(glob,exclude).config/nvim/testing/**' > "$RUNNER_TEMP/neovim-lua-files"
+          mapfile -d '' -t files < "$RUNNER_TEMP/neovim-lua-files"
+          if [ "${#files[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          # Report existing formatting drift without rewriting files or failing unrelated PRs.
+          status=0
+          "$RUNNER_TEMP/stylua-2.6.0/stylua" --check --syntax LuaJIT -- "${files[@]}" || status=$?
+          case "$status" in
+            0) ;;
+            1) echo "::warning::StyLua found Neovim formatting differences." ;;
+            *) exit "$status" ;;
+          esac
+      - name: Check Bash and POSIX shell scripts (ShellCheck)
+        run: |
+          archive="$RUNNER_TEMP/shellcheck-v0.11.0.tar.xz"
+          curl -fsSL --retry 3 -o "$archive" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz
+          printf '%s  %s\n' 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 "$archive" | sha256sum --check
+          tar -xJf "$archive" -C "$RUNNER_TEMP" shellcheck-v0.11.0/shellcheck
+
+          # Check tracked scripts by interpreter, including extensionless executables.
+          status=0
+          git grep -Ilz -e '^#!' -- ':(glob,exclude).config/nvim/testing/**' > "$RUNNER_TEMP/shell-candidates" || status=$?
+          [ "$status" -le 1 ] || exit "$status"
+          files=()
+          shebang_pattern='^#![[:space:]]*([^[:space:]]*/)?((env[[:space:]]+(-S[[:space:]]+)?)([^[:space:]]*/)?|)(ba)?sh([[:space:]]|$)'
+          while IFS= read -r -d '' file; do
+            [ -f "$file" ] && [ ! -L "$file" ] || continue
+            IFS= read -r first_line < "$file" || continue
+            if [[ "$first_line" =~ $shebang_pattern ]]; then
+              files+=("$file")
+            fi
+          done < "$RUNNER_TEMP/shell-candidates"
+          if [ "${#files[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          # Keep the existing syntax gates, and report existing ShellCheck findings separately.
+          status=0
+          "$RUNNER_TEMP/shellcheck-v0.11.0/shellcheck" --format=gcc -- "${files[@]}" || status=$?
+          case "$status" in
+            0) ;;
+            1) echo "::warning::ShellCheck reported Bash/POSIX shell findings." ;;
+            *) exit "$status" ;;
+          esac
