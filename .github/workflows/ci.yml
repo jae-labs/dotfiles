@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Lint GitHub Actions workflows
         run: |
           archive="$RUNNER_TEMP/actionlint-1.7.12.tar.gz"
@@ -24,6 +25,24 @@ jobs:
           printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$archive" | sha256sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint"
+
+      - name: Report Neovim fixture Dockerfile lint
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          dockerfile=.config/nvim/testing/Dockerfile
+          # Also lint when this CI definition changes so its own PR tests the integration.
+          changed=$(git diff --name-only "$PR_BASE_SHA" HEAD -- "$dockerfile" .github/workflows/ci.yml)
+          [ -n "$changed" ] || exit 0
+          [ -f "$dockerfile" ] || exit 0
+
+          binary="$RUNNER_TEMP/hadolint-2.15.1"
+          curl -fsSL --retry 3 -o "$binary" https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+          printf '%s  %s\n' c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507 "$binary" | sha256sum --check
+          chmod +x "$binary"
+          # This editor fixture deliberately includes lint violations; report them without failing CI.
+          "$binary" --no-fail "$dockerfile"
 
       - name: Install Zsh
         run: sudo apt-get update && sudo apt-get install -y zsh
