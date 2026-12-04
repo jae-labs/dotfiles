@@ -18,6 +18,8 @@ log/*.log
 rerun.txt
 tmp/**/*
 .env
+.env.*
+!.env.example
 .bundle
 .byebug_history
 *.pyc
@@ -25,3 +27,6 @@ tmp/**/*
 
 # Compiled meeting-detect binary (auto-built by check-mic.sh, don't track)
 .claude/hooks/meeting-detect
+
+# Local Claude overrides (shared settings stay tracked)
+/.claude/settings.local.json
