@@ -49,7 +49,7 @@ printf '%s\\n' "$@"
 
     def run_helper(self, *args):
         return subprocess.run([str(HELPER), *args], env=self.env,
-                              text=True, capture_output=True)
+                              text=True, capture_output=True, timeout=5)
 
     def test_selected_agent_with_key_is_preferred(self):
         self.env["MATCHING_SOCKET"] = self.env["SSH_AUTH_SOCK"]
@@ -87,7 +87,8 @@ printf '%s\\n' "$@"
             with self.subTest(args=args):
                 result = self.run_helper(*args)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout.splitlines()[0], self.env["SSH_AUTH_SOCK"])
+                self.assertEqual(result.stdout.splitlines(),
+                                 [self.env["SSH_AUTH_SOCK"], *args])
 
 
     def test_incomplete_or_missing_key_file_is_passed_through(self):
