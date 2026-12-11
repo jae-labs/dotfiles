@@ -1,0 +1,87 @@
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPT = REPO / "bootstrap/40-symlink/main.sh"
+THEME = Path(".config/eza/theme.yml")
+EDITOR = Path("Library/Application Support/Code/User/settings.json")
+LOCAL_THEME = "local_theme: keep me\n"
+
+
+class BootstrapSymlinkTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="dotfiles-test-")
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name) / "synthetic home"
+        self.home.mkdir()
+
+    def run_bootstrap(self, command):
+        return subprocess.run(
+            ["bash", str(SCRIPT), command],
+            cwd=self.home,
+            env={"HOME": str(self.home), "PATH": os.defpath, "LC_ALL": "C"},
+            text=True,
+            capture_output=True,
+            timeout=10,
+        )
+
+    def create_local_theme(self):
+        target = self.home / THEME
+        target.parent.mkdir(parents=True)
+        target.write_text(LOCAL_THEME, encoding="utf-8")
+        return target
+
+    def assert_link_to_repo(self, path):
+        target = self.home / path
+        self.assertTrue(target.is_symlink(), target)
+        self.assertEqual(target.resolve(), (REPO / path).resolve())
+        self.assertEqual(target.read_bytes(), (REPO / path).read_bytes())
+
+    def test_install_links_nested_files_and_can_be_repeated(self):
+        for _ in range(2):
+            result = self.run_bootstrap("install")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for path in (THEME, EDITOR):
+                with self.subTest(path=path):
+                    self.assert_link_to_repo(path)
+                    self.assertEqual(list((self.home / path).parent.glob("*.bak.*")), [])
+
+    def test_install_refuses_to_replace_a_local_file(self):
+        target = self.create_local_theme()
+
+        result = self.run_bootstrap("install")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(target), result.stderr)
+        self.assertFalse(target.is_symlink())
+        self.assertEqual(target.read_text(encoding="utf-8"), LOCAL_THEME)
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_force_install_keeps_a_backup_of_the_replaced_file(self):
+        target = self.create_local_theme()
+
+        result = self.run_bootstrap("force-install")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assert_link_to_repo(THEME)
+        backups = list(target.parent.glob(f"{target.name}.bak.*"))
+        self.assertEqual(len(backups), 1)
+        self.assertFalse(backups[0].is_symlink())
+        self.assertEqual(backups[0].read_text(encoding="utf-8"), LOCAL_THEME)
+
+    def test_dry_run_reports_work_without_creating_links_or_backups(self):
+        target = self.create_local_theme()
+        before = set(self.home.rglob("*"))
+
+        result = self.run_bootstrap("dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"[DRY RUN] BAK {target} -> {target}.bak.", result.stdout)
+        self.assertIn(f"[DRY RUN] NEW {self.home / EDITOR} -> {REPO / EDITOR}", result.stdout)
+        self.assertEqual(set(self.home.rglob("*")), before)
+        self.assertFalse(target.is_symlink())
+        self.assertEqual(target.read_text(encoding="utf-8"), LOCAL_THEME)
