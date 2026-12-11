@@ -1,6 +1,7 @@
 # Dotfiles
 
 <p align="center">
+<a href="https://github.com/jae-labs/dotfiles/actions/workflows/ci.yml"><img src="https://github.com/jae-labs/dotfiles/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/dotfiles" alt="License"></a>
 <a href="https://github.com/jae-labs/dotfiles/issues"><img src="https://img.shields.io/github/issues/jae-labs/dotfiles" alt="GitHub issues"></a>
 <a href="https://github.com/jae-labs/dotfiles/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/dotfiles" alt="GitHub stars"></a>
