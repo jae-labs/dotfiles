@@ -90,5 +90,24 @@ printf '%s\\n' "$@"
                 self.assertEqual(result.stdout.splitlines()[0], self.env["SSH_AUTH_SOCK"])
 
 
+    def test_incomplete_or_missing_key_file_is_passed_through(self):
+        for key_file in (self.key, self.home / "missing.pub"):
+            with self.subTest(key_file=key_file):
+                self.key.write_text("ssh-ed25519\n")
+                args = ("-Y", "sign", "-f", str(key_file))
+                result = self.run_helper(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.splitlines(),
+                                 [self.env["SSH_AUTH_SOCK"], *args])
+
+    @unittest.skipIf(os.access("/Applications/1Password.app/Contents/MacOS/op-ssh-sign",
+                               os.X_OK), "local 1Password signer is installed")
+    def test_non_signing_without_agent_is_passed_to_ssh_keygen(self):
+        self.env.pop("SSH_AUTH_SOCK")
+        result = self.run_helper("-Y", "verify")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["unset", "-Y", "verify"])
+
+
 if __name__ == "__main__":
     unittest.main()
