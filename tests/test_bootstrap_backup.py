@@ -48,6 +48,10 @@ esac
 """)
         self.stub("mackup", """#!/bin/sh
 printf '%s\\n' "$@" > "$HOME/mackup.log"
+if [ "${FAIL_MACKUP:-0}" = "1" ]; then
+  printf '%s\\n' 'Synthetic Mackup failure' >&2
+  exit 23
+fi
 """)
 
     def stub(self, name, source):
@@ -98,3 +102,11 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.inventory.stat().st_mode & 0o777, 0o640)
         self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
+
+    def test_backup_propagates_mackup_failure_after_inventory_export(self):
+        result = self.run_backup(FAIL_MACKUP="1")
+
+        self.assertEqual(result.returncode, 23, result.stdout + result.stderr)
+        self.assertIn("Synthetic Mackup failure", result.stderr)
+        self.assertEqual((self.home / "mackup.log").read_text(encoding="utf-8"), "backup\n--force\n")
+        self.assertIn('  - name: "Second Fixture"\n', self.inventory.read_text(encoding="utf-8"))
