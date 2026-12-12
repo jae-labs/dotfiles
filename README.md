@@ -44,6 +44,8 @@ The symlink installer checks that all required sources exist before creating or 
 
 The backup step replaces its saved macOS app inventory only after it has enumerated the apps and read their metadata successfully. If an inventory already exists, it must be a regular file, not a symlink.
 
+Before copying any files, the restore step stops if a required destination folder is blocked by a non-directory path.
+
 ## Feedback
 
 If you have feedback, suggestions, or improvements, please feel free to open an issue or reach out.
