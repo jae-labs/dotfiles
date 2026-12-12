@@ -67,6 +67,23 @@ class BootstrapRestoreTests(unittest.TestCase):
             "backup content",
         )
 
+    def test_existing_directory_at_file_destination_stops_restore(self):
+        conflict = self.home / "Documents" / self.document.name
+        conflict.mkdir(parents=True)
+        existing = conflict / "keep.txt"
+        existing.write_text("current content", encoding="utf-8")
+        later = self.backup / "mackup" / "later.txt"
+        later.write_text("later backup content", encoding="utf-8")
+
+        result = self.run_restore("y")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot restore Documents/example.txt: destination is a directory", result.stderr)
+        self.assertNotIn("Restore complete.", result.stdout)
+        self.assertEqual(list(conflict.iterdir()), [existing])
+        self.assertEqual(existing.read_text(encoding="utf-8"), "current content")
+        self.assertFalse((self.home / later.relative_to(self.backup)).exists())
+
     def test_restore_copies_files_with_literal_whitespace_and_skips_a_symlink(self):
         unusual = self.backup / "Documents" / "nested folder" / "notes\n2026.txt "
         unusual.parent.mkdir()
