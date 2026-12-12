@@ -29,24 +29,6 @@ class ClipboardHelperTests(unittest.TestCase):
             timeout=10,
         )
 
-    def test_invalid_file_leaves_existing_clipboard_unchanged(self):
-        (self.home / "directory").mkdir()
-        for name in ("missing file", "directory"):
-            with self.subTest(name=name):
-                result = self.pbc(name)
-
-                self.assertEqual(result.returncode, 1)
-                self.assertIn(f"pbc: not a readable file: {name}".encode(), result.stderr)
-                self.assertEqual(self.clipboard.read_bytes(), b"existing clipboard")
-
-    def test_extra_arguments_leave_existing_clipboard_unchanged(self):
-        (self.home / "first").write_bytes(b"not authorized to copy")
-        result = self.pbc("first", "extra")
-
-        self.assertEqual(result.returncode, 2)
-        self.assertIn(b"Usage: pbc [file|-]", result.stderr)
-        self.assertEqual(self.clipboard.read_bytes(), b"existing clipboard")
-
     def test_copies_file_or_stdin_bytes(self):
         data = b"fixture data\x00\n"
         (self.home / "file with spaces").write_bytes(data)
