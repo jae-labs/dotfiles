@@ -46,6 +46,8 @@ The backup step replaces its saved macOS app inventory only after it has enumera
 
 Before copying any files, the restore step stops if a required destination folder is blocked by a non-directory path.
 
+The Homebrew and Mise setup helpers show usage without installing either tool. Dependency setup runs only for an explicit supported action.
+
 ## Feedback
 
 If you have feedback, suggestions, or improvements, please feel free to open an issue or reach out.
