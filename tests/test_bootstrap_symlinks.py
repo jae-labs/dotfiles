@@ -19,11 +19,11 @@ class BootstrapSymlinkTests(unittest.TestCase):
         self.home = Path(temp.name) / "synthetic home"
         self.home.mkdir()
 
-    def run_bootstrap(self, command):
+    def run_bootstrap(self, command, path=os.defpath):
         return subprocess.run(
             ["bash", str(SCRIPT), command],
             cwd=self.home,
-            env={"HOME": str(self.home), "PATH": os.defpath, "LC_ALL": "C"},
+            env={"HOME": str(self.home), "PATH": path, "LC_ALL": "C"},
             text=True,
             capture_output=True,
             timeout=10,
@@ -114,3 +114,22 @@ class BootstrapSymlinkTests(unittest.TestCase):
         self.assertEqual(set(self.home.rglob("*")), before)
         self.assertFalse(target.is_symlink())
         self.assertEqual(target.read_text(encoding="utf-8"), LOCAL_THEME)
+
+    def test_force_install_preserves_existing_backup_with_same_timestamp(self):
+        target = self.create_local_theme()
+        original_backup = target.with_name(f"{target.name}.bak.123")
+        original_backup.write_text("older backup\n", encoding="utf-8")
+        bin_dir = self.home / "bin"
+        bin_dir.mkdir()
+        date = bin_dir / "date"
+        date.write_text("#!/bin/sh\nprintf '123\\n'\n", encoding="utf-8")
+        date.chmod(0o755)
+
+        result = self.run_bootstrap("force-install", path=f"{bin_dir}:{os.defpath}")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assert_link_to_repo(THEME)
+        self.assertEqual(original_backup.read_text(encoding="utf-8"), "older backup\n")
+        backups = set(target.parent.glob(f"{target.name}.bak.*")) - {original_backup}
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups.pop().read_text(encoding="utf-8"), LOCAL_THEME)
