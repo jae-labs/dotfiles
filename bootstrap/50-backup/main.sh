@@ -19,19 +19,32 @@ Commands:
 EOF
 }
 
-backup() {
-  echo "apps:" >"$APPS_FILE"
-  find /Applications -maxdepth 2 -name "*.app" -prune | while read appPath; do
-    appName=$(basename "$appPath" .app)
-    copyright=$(mdls -name kMDItemCopyright -raw "$appPath")
-    [ "$copyright" == "(null)" ] && copyright="Unknown"
-    echo "  - name: \"$appName\"" >>"$APPS_FILE"
-    echo "    copyright: \"$copyright\"" >>"$APPS_FILE"
-  done
+backup() (
+  if [ -d "$APPS_FILE" ]; then
+    printf 'Error: Cannot write app inventory: %s is a directory.\n' "$APPS_FILE" >&2
+    return 1
+  fi
+
+  local staged_file
+  staged_file=$(mktemp "$SCRIPT_DIR/$DATA_DIR/.macos-apps.XXXXXX")
+  trap 'rm -f -- "$staged_file"' EXIT
+
+  {
+    echo "apps:"
+    find /Applications -maxdepth 2 -name "*.app" -prune | while read appPath; do
+      appName=$(basename "$appPath" .app)
+      copyright=$(mdls -name kMDItemCopyright -raw "$appPath")
+      [ "$copyright" == "(null)" ] && copyright="Unknown"
+      echo "  - name: \"$appName\""
+      echo "    copyright: \"$copyright\""
+    done
+  } >"$staged_file"
+
+  mv "$staged_file" "$APPS_FILE"
   echo "Backed up app list to $APPS_FILE"
   echo "Running mackup to backup app settings..."
   mackup backup --force
-}
+)
 
 # Check if command argument is provided
 if [ $# -eq 0 ]; then
