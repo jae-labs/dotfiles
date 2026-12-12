@@ -21,7 +21,7 @@ fi
 
 
 class BootstrapControllerTest(unittest.TestCase):
-    def run_install(self, fail_helper="", *, action="install"):
+    def run_controller(self, fail_helper="", *, action="install"):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             home = root / "home"
@@ -48,7 +48,7 @@ class BootstrapControllerTest(unittest.TestCase):
             return result, trace
 
     def test_install_stops_at_failed_helper(self):
-        result, trace = self.run_install(fail_helper="20-mise")
+        result, trace = self.run_controller(fail_helper="20-mise")
 
         self.assertEqual(result.returncode, 73)
         self.assertIn("Synthetic Mise setup failed", result.stderr)
@@ -56,7 +56,7 @@ class BootstrapControllerTest(unittest.TestCase):
         self.assertEqual(trace, ["10-brew install", "20-mise install"])
 
     def test_install_runs_all_helpers_on_success(self):
-        result, trace = self.run_install()
+        result, trace = self.run_controller()
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("completed successfully", result.stdout)
@@ -66,7 +66,7 @@ class BootstrapControllerTest(unittest.TestCase):
         )
 
     def test_force_install_passes_force_only_to_the_symlink_helper(self):
-        result, trace = self.run_install(action="force-install")
+        result, trace = self.run_controller(action="force-install")
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Bootstrap force installation completed successfully!", result.stdout)
@@ -80,3 +80,26 @@ class BootstrapControllerTest(unittest.TestCase):
                 "50-backup backup",
             ],
         )
+
+
+    def test_upgrade_refreshes_links_without_backing_up_or_forcing_them(self):
+        result, trace = self.run_controller(action="upgrade")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Bootstrap upgrade completed successfully!", result.stdout)
+        self.assertEqual(
+            trace,
+            [
+                "10-brew upgrade",
+                "20-mise upgrade",
+                "30-gh_extension upgrade",
+                "40-symlink install",
+            ],
+        )
+
+    def test_cleanup_only_passes_cleanup_to_brew_and_mise(self):
+        result, trace = self.run_controller(action="cleanup")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Bootstrap cleanup completed successfully!", result.stdout)
+        self.assertEqual(trace, ["10-brew cleanup", "20-mise cleanup"])
