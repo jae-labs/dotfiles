@@ -89,3 +89,35 @@ printf '%s\\n' 'exit 73'
             self.log.read_text(encoding="utf-8").splitlines(),
             ["bundle", "install", f"--file={self.brewfile}", "--no-upgrade", "install"],
         )
+
+    def test_missing_brewfile_stops_install_and_upgrade_before_using_brew(self):
+        self.brewfile.unlink()
+        for brew_available in (False, True):
+            if brew_available:
+                self.stub("brew", '#!/bin/sh\nprintf "%s\\n" brew >> "$HOME/calls.log"\nexit 99\n')
+            for action in ("install", "upgrade"):
+                with self.subTest(brew_available=brew_available, action=action):
+                    self.log.unlink(missing_ok=True)
+                    result = self.run_helper("10-brew", action)
+
+                    self.assertFalse(self.log.exists(), "missing input tried to use or install brew")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(result.stderr, f"Brewfile not found: {self.brewfile}\n")
+
+    def test_brew_upgrade_backup_and_cleanup_preserve_arguments(self):
+        self.stub("brew", '#!/bin/sh\nprintf "%s\\n" "$@" >> "$HOME/calls.log"\n')
+
+        self.assertEqual(self.run_helper("10-brew", "upgrade").returncode, 0)
+        self.brewfile.unlink()
+        self.assertEqual(self.run_helper("10-brew", "backup").returncode, 0)
+        self.assertEqual(self.run_helper("10-brew", "cleanup").returncode, 0)
+
+        self.assertEqual(
+            self.log.read_text(encoding="utf-8").splitlines(),
+            [
+                "bundle", "upgrade", f"--file={self.brewfile}", "upgrade",
+                "bundle", "dump", f"--file={self.brewfile}", "--force",
+                "cleanup",
+            ],
+        )

@@ -39,10 +39,6 @@ backup_brew() {
 
 # Install formulae, casks, and taps from Brewfile
 install_brew() {
-  if [ ! -f "$BREWFILE" ]; then
-    echo "Brewfile not found: $BREWFILE" >&2
-    exit 1
-  fi
   echo "Installing packages from $BREWFILE..."
   brew bundle install --file="$BREWFILE" --no-upgrade
   echo "All packages installed successfully!"
@@ -71,6 +67,10 @@ fi
 
 case "$1" in
 backup | install | upgrade | cleanup)
+  if [[ "$1" == install || "$1" == upgrade ]] && [ ! -f "$BREWFILE" ]; then
+    echo "Brewfile not found: $BREWFILE" >&2
+    exit 1
+  fi
   ensure_brew
   "${1}_brew"
   ;;

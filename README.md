@@ -46,7 +46,7 @@ The backup step replaces its saved macOS app inventory only after it has enumera
 
 Before copying any files, the restore step stops if a required destination folder is blocked by a non-directory path.
 
-The Homebrew and Mise setup helpers show usage without installing either tool. Dependency setup runs only for an explicit supported action.
+The Homebrew and Mise setup helpers show usage without installing either tool. Dependency setup runs only for an explicit supported action. Homebrew install and upgrade also check for the Brewfile before setting up Homebrew.
 
 The GitHub CLI extension installer reads the last list entry even if the file has no newline at the end.
 
