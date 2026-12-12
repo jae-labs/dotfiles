@@ -25,11 +25,11 @@ class BootstrapRestoreTests(unittest.TestCase):
         self.document = self.backup / "Documents" / "example.txt"
         self.document.write_text("backup content", encoding="utf-8")
 
-    def run_restore(self, confirmation="", backup=None):
+    def run_restore(self, confirmation="", backup=None, path=os.defpath):
         return subprocess.run(
             ["bash", str(SCRIPT)],
             cwd=self.home,
-            env={"HOME": str(self.home), "PATH": os.defpath, "LC_ALL": "C"},
+            env={"HOME": str(self.home), "PATH": path, "LC_ALL": "C"},
             input=f"{self.backup if backup is None else backup}\n{confirmation}\n",
             text=True,
             capture_output=True,
@@ -85,3 +85,25 @@ class BootstrapRestoreTests(unittest.TestCase):
         self.assertEqual(restored.read_bytes(), unusual.read_bytes())
         self.assertEqual(destination.readlink(), active)
         self.assertEqual(active.read_text(encoding="utf-8"), "current content")
+
+    def test_copy_failure_stops_restore_without_reporting_success(self):
+        later_file = self.backup / "mackup" / "later.txt"
+        later_file.write_text("later backup content", encoding="utf-8")
+        bin_dir = self.home.parent / "bin"
+        bin_dir.mkdir()
+        copy = bin_dir / "cp"
+        copy.write_text(
+            "#!/bin/sh\n"
+            'printf "%s\\n" "Synthetic copy failure: $1" >&2\n'
+            "exit 1\n",
+            encoding="utf-8",
+        )
+        copy.chmod(0o755)
+
+        result = self.run_restore("y", path=f"{bin_dir}:{os.defpath}")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"Synthetic copy failure: {self.document}", result.stderr)
+        self.assertNotIn("Restore complete.", result.stdout)
+        self.assertFalse((self.home / "Documents" / self.document.name).exists())
+        self.assertFalse((self.home / "mackup").exists())
