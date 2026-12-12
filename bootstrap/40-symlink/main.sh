@@ -103,8 +103,15 @@ handle_existing_target() {
   local abs_source_path="$2"
   local current_link="$3"
   if [ "$FORCE_MODE" = true ]; then
-    mv "$abs_target_path" "$abs_target_path.bak.$(date +%s)"
-    echo "[FORCE] Moved existing $abs_target_path to $abs_target_path.bak.$(date +%s)"
+    local backup_base backup_path suffix=0
+    backup_base="$abs_target_path.bak.$(date +%s)"
+    backup_path="$backup_base"
+    while [ -e "$backup_path" ] || [ -L "$backup_path" ]; do
+      suffix=$((suffix + 1))
+      backup_path="$backup_base.$suffix"
+    done
+    mv "$abs_target_path" "$backup_path"
+    echo "[FORCE] Moved existing $abs_target_path to $backup_path"
     ln -sf "$abs_source_path" "$abs_target_path"
     echo "Linked $abs_target_path -> $abs_source_path"
   elif [ "$DRY_RUN" = true ]; then
