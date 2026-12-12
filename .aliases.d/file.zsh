@@ -92,5 +92,19 @@ alias df='df -h'
 # Show disk usage for files and directories with human-readable sizes.
 alias du='du -h'
 
-# Copies the contents of a file to the clipboard
-pbc() { cat $1 | pbcopy }
+# Copies a file, or standard input when no file or "-" is given, to the clipboard.
+pbc() {
+    if (( $# == 0 )) || { (( $# == 1 )) && [[ "$1" == "-" ]]; }; then
+        pbcopy
+        return $?
+    fi
+    if (( $# != 1 )); then
+        printf '%s\n' 'Usage: pbc [file|-]' >&2
+        return 2
+    fi
+    if [[ ! -f "$1" || ! -r "$1" ]]; then
+        printf 'pbc: not a readable file: %s\n' "$1" >&2
+        return 1
+    fi
+    pbcopy < "$1"
+}
