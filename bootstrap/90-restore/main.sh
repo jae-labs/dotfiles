@@ -79,6 +79,11 @@ for folder in "${REQUIRED_FOLDERS[@]}"; do
       continue
     fi
 
+    if [ -d "$dest_file" ]; then
+      printf 'Error: Cannot restore %s: destination is a directory.\n' "$folder/$rel_path" >&2
+      exit 1
+    fi
+
     # Create destination subdirectory if needed
     mkdir -p "$(dirname "$dest_file")"
 
