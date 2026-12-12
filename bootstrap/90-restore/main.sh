@@ -18,7 +18,7 @@ REQUIRED_FOLDERS=(
 )
 
 echo "Enter the path to your Google Drive backup folder (absolute path, e.g. /Volumes/GoogleDrive/My Drive/Backup):"
-IFS= read -r BACKUP_PATH
+read -r BACKUP_PATH
 
 # Check if backup path exists and is a directory
 if [ ! -d "$BACKUP_PATH" ]; then
@@ -49,9 +49,7 @@ for folder in "${REQUIRED_FOLDERS[@]}"; do
 done
 echo
 printf "Proceed with restore? (y/N): "
-if ! read -r CONFIRM; then
-  CONFIRM=""
-fi
+read -r CONFIRM
 case "$CONFIRM" in
   [Yy])
     # Proceed with restore
@@ -62,15 +60,6 @@ case "$CONFIRM" in
     ;;
 esac
 
-# Check top-level destinations before copying any files.
-for folder in "${REQUIRED_FOLDERS[@]}"; do
-  dest="$HOME/$folder"
-  if { [ -e "$dest" ] || [ -L "$dest" ]; } && [ ! -d "$dest" ]; then
-    printf 'Error: Cannot restore %s: destination is not a directory.\n' "$dest" >&2
-    exit 1
-  fi
-done
-
 # Restore folders
 for folder in "${REQUIRED_FOLDERS[@]}"; do
   src="$BACKUP_PATH/$folder"
@@ -80,7 +69,7 @@ for folder in "${REQUIRED_FOLDERS[@]}"; do
   mkdir -p "$dest"
 
   # Copy files, skipping only symlinks in destination
-  find "$src" -type f -print0 | while IFS= read -r -d '' file; do
+  find "$src" -type f | while read -r file; do
     rel_path="${file#$src/}"
     dest_file="$dest/$rel_path"
 
@@ -88,11 +77,6 @@ for folder in "${REQUIRED_FOLDERS[@]}"; do
     if [ -L "$dest_file" ]; then
       echo "Skipping symlink: $rel_path"
       continue
-    fi
-
-    if [ -d "$dest_file" ]; then
-      printf 'Error: Cannot restore %s: destination is a directory.\n' "$folder/$rel_path" >&2
-      exit 1
     fi
 
     # Create destination subdirectory if needed

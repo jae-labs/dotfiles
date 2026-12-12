@@ -5,13 +5,12 @@
 
 set -euo pipefail
 
-ensure_brew() {
-  if ! command -v brew >/dev/null 2>&1; then
-    echo "Homebrew not found. Installing Homebrew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
-  fi
-}
+# Ensure Homebrew is installed
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Homebrew not found. Installing Homebrew..."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
+fi
 
 SCRIPT_DIR="$(dirname "$0")"
 DATA_DIR="data"
@@ -39,6 +38,10 @@ backup_brew() {
 
 # Install formulae, casks, and taps from Brewfile
 install_brew() {
+  if [ ! -f "$BREWFILE" ]; then
+    echo "Brewfile not found: $BREWFILE" >&2
+    exit 1
+  fi
   echo "Installing packages from $BREWFILE..."
   brew bundle install --file="$BREWFILE" --no-upgrade
   echo "All packages installed successfully!"
@@ -66,13 +69,17 @@ if [ $# -eq 0 ]; then
 fi
 
 case "$1" in
-backup | install | upgrade | cleanup)
-  if [[ "$1" == install || "$1" == upgrade ]] && [ ! -f "$BREWFILE" ]; then
-    echo "Brewfile not found: $BREWFILE" >&2
-    exit 1
-  fi
-  ensure_brew
-  "${1}_brew"
+backup)
+  backup_brew
+  ;;
+install)
+  install_brew
+  ;;
+upgrade)
+  upgrade_brew
+  ;;
+cleanup)
+  cleanup_brew
   ;;
 help | --help | -h)
   print_help

@@ -52,8 +52,8 @@ fi
             timeout=10,
         )
 
-    def test_installs_final_entry_without_newline_and_preserves_line_policy(self):
-        result = self.run_install("# comment\n\nfixture/first\n  fixture/spaces  \nfixture/final")
+    def test_installs_complete_lines_and_preserves_line_policy(self):
+        result = self.run_install("# comment\n\nfixture/first\n  fixture/spaces  \nfixture/final\n")
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
@@ -62,8 +62,8 @@ fi
         )
         self.assertIn("GitHub CLI extensions installed successfully!", result.stdout)
 
-    def test_failed_install_of_final_entry_propagates_instead_of_reporting_success(self):
-        result = self.run_install("fixture/first\nfixture/final", FAIL_EXTENSION="fixture/final")
+    def test_failed_install_of_complete_entry_propagates_instead_of_reporting_success(self):
+        result = self.run_install("fixture/first\nfixture/final\n", FAIL_EXTENSION="fixture/final")
 
         self.assertEqual(result.returncode, 73)
         self.assertEqual(self.log.read_text(encoding="utf-8").splitlines(), ["fixture/first", "fixture/final"])

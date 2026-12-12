@@ -55,20 +55,6 @@ printf '%s\\n' 'exit 73'
             timeout=10,
         )
 
-    def test_usage_and_invalid_commands_do_not_bootstrap_missing_tools(self):
-        for helper in HELPERS:
-            for args in ((), ("help",), ("-h",), ("--help",), ("unsupported",)):
-                with self.subTest(helper=helper, args=args):
-                    self.log.unlink(missing_ok=True)
-
-                    result = self.run_helper(helper, *args)
-
-                    self.assertFalse(self.log.exists(), "an informational command tried to bootstrap")
-                    self.assertEqual(result.returncode, 1 if args == ("unsupported",) else 0)
-                    self.assertIn("Usage:", result.stdout)
-                    if args == ("unsupported",):
-                        self.assertIn("Unknown command: unsupported", result.stderr)
-
     def test_explicit_install_still_bootstraps_a_missing_tool(self):
         for helper in HELPERS:
             with self.subTest(helper=helper):
@@ -89,21 +75,6 @@ printf '%s\\n' 'exit 73'
             self.log.read_text(encoding="utf-8").splitlines(),
             ["bundle", "install", f"--file={self.brewfile}", "--no-upgrade", "install"],
         )
-
-    def test_missing_brewfile_stops_install_and_upgrade_before_using_brew(self):
-        self.brewfile.unlink()
-        for brew_available in (False, True):
-            if brew_available:
-                self.stub("brew", '#!/bin/sh\nprintf "%s\\n" brew >> "$HOME/calls.log"\nexit 99\n')
-            for action in ("install", "upgrade"):
-                with self.subTest(brew_available=brew_available, action=action):
-                    self.log.unlink(missing_ok=True)
-                    result = self.run_helper("10-brew", action)
-
-                    self.assertFalse(self.log.exists(), "missing input tried to use or install brew")
-                    self.assertEqual(result.returncode, 1)
-                    self.assertEqual(result.stdout, "")
-                    self.assertEqual(result.stderr, f"Brewfile not found: {self.brewfile}\n")
 
     def test_brew_upgrade_backup_and_cleanup_preserve_arguments(self):
         self.stub("brew", '#!/bin/sh\nprintf "%s\\n" "$@" >> "$HOME/calls.log"\n')

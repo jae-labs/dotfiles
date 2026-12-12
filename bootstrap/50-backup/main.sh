@@ -19,40 +19,19 @@ Commands:
 EOF
 }
 
-backup() (
-  if [ -L "$APPS_FILE" ]; then
-    printf 'Error: Cannot write app inventory: %s is a symlink.\n' "$APPS_FILE" >&2
-    return 1
-  fi
-  if [ -e "$APPS_FILE" ] && [ ! -f "$APPS_FILE" ]; then
-    printf 'Error: Cannot write app inventory: %s is not a regular file.\n' "$APPS_FILE" >&2
-    return 1
-  fi
-
-  local staged_dir staged_file
-  staged_dir=$(mktemp -d "$SCRIPT_DIR/$DATA_DIR/.macos-apps.XXXXXX")
-  staged_file="$staged_dir/macos-apps.yaml"
-  trap 'rm -f -- "$staged_file"; rmdir -- "$staged_dir"' EXIT
-  if [ -e "$APPS_FILE" ]; then
-    cp -p "$APPS_FILE" "$staged_file"
-  fi
-
-  {
-    echo "apps:"
-    find /Applications -maxdepth 2 -name "*.app" -prune | while read appPath; do
-      appName=$(basename "$appPath" .app)
-      copyright=$(mdls -name kMDItemCopyright -raw "$appPath")
-      [ "$copyright" == "(null)" ] && copyright="Unknown"
-      echo "  - name: \"$appName\""
-      echo "    copyright: \"$copyright\""
-    done
-  } >"$staged_file"
-
-  mv "$staged_file" "$APPS_FILE"
+backup() {
+  echo "apps:" >"$APPS_FILE"
+  find /Applications -maxdepth 2 -name "*.app" -prune | while read appPath; do
+    appName=$(basename "$appPath" .app)
+    copyright=$(mdls -name kMDItemCopyright -raw "$appPath")
+    [ "$copyright" == "(null)" ] && copyright="Unknown"
+    echo "  - name: \"$appName\"" >>"$APPS_FILE"
+    echo "    copyright: \"$copyright\"" >>"$APPS_FILE"
+  done
   echo "Backed up app list to $APPS_FILE"
   echo "Running mackup to backup app settings..."
   mackup backup --force
-)
+}
 
 # Check if command argument is provided
 if [ $# -eq 0 ]; then
