@@ -43,6 +43,34 @@ class BootstrapRestoreTests(unittest.TestCase):
         self.assertIn("Restore cancelled.", result.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_end_of_input_at_confirmation_cancels_without_writing(self):
+        stub_bin = self.home.parent / "stub-bin"
+        stub_bin.mkdir()
+        calls = self.home.parent / "unexpected-command"
+        for name in ("mkdir", "find", "cp"):
+            stub = stub_bin / name
+            stub.write_text(
+                '#!/bin/sh\nprintf "%s\\n" "$0" >> "$HOME/../unexpected-command"\nexit 99\n',
+                encoding="utf-8",
+            )
+            stub.chmod(0o755)
+        for partial_answer in ("", "y"):
+            with self.subTest(partial_answer=partial_answer):
+                result = subprocess.run(
+                    ["bash", str(SCRIPT)],
+                    cwd=self.home,
+                    env={"HOME": str(self.home), "PATH": f"{stub_bin}:{os.defpath}", "LC_ALL": "C"},
+                    input=f"{self.backup}\n{partial_answer}",
+                    text=True,
+                    capture_output=True,
+                    timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Restore cancelled.", result.stdout)
+                self.assertEqual(result.stderr, "")
+                self.assertFalse(calls.exists())
+                self.assertEqual(list(self.home.iterdir()), [])
+
     def test_missing_required_folders_prevent_partial_restore(self):
         (self.backup / ".ssh").rmdir()
         (self.backup / "mackup").rmdir()
