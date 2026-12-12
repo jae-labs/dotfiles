@@ -5,12 +5,13 @@
 
 set -euo pipefail
 
-# Ensure mise is installed
-if ! command -v mise >/dev/null 2>&1; then
-  echo "Mise not found. Installing Mise..."
-  curl https://mise.run | sh
-  eval "$($HOME/.local/bin/mise activate bash)"
-fi
+ensure_mise() {
+  if ! command -v mise >/dev/null 2>&1; then
+    echo "Mise not found. Installing Mise..."
+    curl https://mise.run | sh
+    eval "$($HOME/.local/bin/mise activate bash)"
+  fi
+}
 
 print_help() {
   cat <<EOF
@@ -52,14 +53,9 @@ if [ $# -eq 0 ]; then
 fi
 
 case "$1" in
-install)
-  install_mise
-  ;;
-upgrade)
-  upgrade_mise
-  ;;
-cleanup)
-  cleanup_mise
+install | upgrade | cleanup)
+  ensure_mise
+  "${1}_mise"
   ;;
 help | --help | -h)
   print_help

@@ -5,12 +5,13 @@
 
 set -euo pipefail
 
-# Ensure Homebrew is installed
-if ! command -v brew >/dev/null 2>&1; then
-  echo "Homebrew not found. Installing Homebrew..."
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
-fi
+ensure_brew() {
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "Homebrew not found. Installing Homebrew..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
+  fi
+}
 
 SCRIPT_DIR="$(dirname "$0")"
 DATA_DIR="data"
@@ -69,17 +70,9 @@ if [ $# -eq 0 ]; then
 fi
 
 case "$1" in
-backup)
-  backup_brew
-  ;;
-install)
-  install_brew
-  ;;
-upgrade)
-  upgrade_brew
-  ;;
-cleanup)
-  cleanup_brew
+backup | install | upgrade | cleanup)
+  ensure_brew
+  "${1}_brew"
   ;;
 help | --help | -h)
   print_help
