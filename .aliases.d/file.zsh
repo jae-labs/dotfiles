@@ -1,10 +1,10 @@
-# Use zoxide for interactive navigation when available, otherwise use normal cd.
-cd() {
-    if [[ -o interactive ]] && (( $+functions[z] || $+commands[z] )); then
-        "z" "$@"
-    else
-        builtin cd "$@"
-    fi
+# Changes directory using zoxide
+
+cd(){
+# Initialize zoxide for zsh shell
+if [[ -o interactive ]]; then
+    "z" $*
+fi
 }
 
 # Changes directory interactively using zoxide

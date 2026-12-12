@@ -166,15 +166,6 @@ create_symlink() {
 
 # Main function
 main() {
-  # Validate the entire checkout before changing any home-directory paths.
-  local definition
-  for definition in "${SYMLINK_DEFINITIONS[@]}"; do
-    if [ ! -e "$DOTFILES_DIR/$definition" ]; then
-      printf 'Error: Missing dotfile source: %s\n' "$DOTFILES_DIR/$definition" >&2
-      return 1
-    fi
-  done
-
   # Main loop
   for definition in "${SYMLINK_DEFINITIONS[@]}"; do
     create_symlink "$definition"

@@ -40,16 +40,6 @@ This is the bootstrap command I run on a new laptop:
 ./bootstrap/main.sh install
 ```
 
-The symlink installer checks that all required sources exist before creating or replacing any links in your home directory.
-
-The backup step replaces its saved macOS app inventory only after it has enumerated the apps and read their metadata successfully. If an inventory already exists, it must be a regular file, not a symlink.
-
-Before copying any files, the restore step stops if a required destination folder is blocked by a non-directory path.
-
-The Homebrew and Mise setup helpers show usage without installing either tool. Dependency setup runs only for an explicit supported action. Homebrew install and upgrade also check for the Brewfile before setting up Homebrew.
-
-The GitHub CLI extension installer reads the last list entry even if the file has no newline at the end.
-
 ## Feedback
 
 If you have feedback, suggestions, or improvements, please feel free to open an issue or reach out.

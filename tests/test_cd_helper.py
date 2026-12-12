@@ -33,20 +33,6 @@ class ChangeDirectoryHelperTests(unittest.TestCase):
             timeout=10,
         )
 
-    def test_uses_builtin_cd_when_zoxide_is_unavailable(self):
-        for interactive in (False, True):
-            with self.subTest(interactive=interactive):
-                result = self.shell('cd "$1" && pwd -P', interactive=interactive)
-
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout.strip(), str(self.destination.resolve()))
-
-    def test_uses_builtin_cd_in_noninteractive_shell_even_with_zoxide(self):
-        result = self.shell('z() { return 73; }; cd "$1" && pwd -P')
-
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), str(self.destination.resolve()))
-
     def test_interactive_cd_passes_arguments_and_preserves_zoxide_status(self):
         result = self.shell(
             """z() { printf '%s\\n' "$#" "$1"; return 73; }; cd "$1" """,

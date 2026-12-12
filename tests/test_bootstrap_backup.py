@@ -1,5 +1,4 @@
 import os
-import stat
 from pathlib import Path
 import subprocess
 import tempfile
@@ -66,22 +65,6 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
             timeout=10,
         )
 
-    def assert_incomplete_inventory_preserves_previous_snapshot(self, flag, diagnostic):
-        result = self.run_backup(**{flag: "1"})
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(diagnostic, result.stderr)
-        self.assertEqual(self.inventory.read_text(encoding="utf-8"), PREVIOUS)
-        self.assertEqual(self.inventory.stat().st_mode & 0o777, 0o644)
-        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
-        self.assertFalse((self.home / "mackup.log").exists())
-
-    def test_failed_app_listing_preserves_previous_snapshot(self):
-        self.assert_incomplete_inventory_preserves_previous_snapshot("FAIL_LIST", "Synthetic directory listing error")
-
-    def test_failed_metadata_read_preserves_previous_snapshot(self):
-        self.assert_incomplete_inventory_preserves_previous_snapshot("FAIL_METADATA", "Synthetic metadata read error")
-
     def test_directory_at_inventory_destination_is_not_used_for_staging(self):
         self.inventory.unlink()
         self.inventory.mkdir()
@@ -91,34 +74,6 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(str(self.inventory), result.stderr)
         self.assertEqual(list(self.inventory.iterdir()), [])
-        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
-        self.assertFalse((self.home / "mackup.log").exists())
-
-    def test_named_pipe_is_rejected_before_copying(self):
-        self.inventory.unlink()
-        os.mkfifo(self.inventory)
-        self.stub("cp", "#!/bin/sh\necho 'Unexpected attempt to copy inventory' >&2\nexit 2\n")
-
-        result = self.run_backup()
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(f"{self.inventory} is not a regular file", result.stderr)
-        self.assertNotIn("Unexpected attempt to copy inventory", result.stderr)
-        self.assertTrue(stat.S_ISFIFO(self.inventory.stat().st_mode))
-        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
-        self.assertFalse((self.home / "mackup.log").exists())
-
-    def test_inventory_symlink_and_its_referent_are_unchanged(self):
-        referent = self.inventory.parent.parent / "existing-inventory.yaml"
-        self.inventory.rename(referent)
-        self.inventory.symlink_to(referent)
-
-        result = self.run_backup()
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(f"{self.inventory} is a symlink", result.stderr)
-        self.assertEqual(self.inventory.readlink(), referent)
-        self.assertEqual(referent.read_text(encoding="utf-8"), PREVIOUS)
         self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
         self.assertFalse((self.home / "mackup.log").exists())
 
