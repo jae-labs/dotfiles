@@ -60,6 +60,15 @@ case "$CONFIRM" in
     ;;
 esac
 
+# Check top-level destinations before copying any files.
+for folder in "${REQUIRED_FOLDERS[@]}"; do
+  dest="$HOME/$folder"
+  if { [ -e "$dest" ] || [ -L "$dest" ]; } && [ ! -d "$dest" ]; then
+    printf 'Error: Cannot restore %s: destination is not a directory.\n' "$dest" >&2
+    exit 1
+  fi
+done
+
 # Restore folders
 for folder in "${REQUIRED_FOLDERS[@]}"; do
   src="$BACKUP_PATH/$folder"

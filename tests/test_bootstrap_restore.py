@@ -67,6 +67,36 @@ class BootstrapRestoreTests(unittest.TestCase):
             "backup content",
         )
 
+    def test_blocked_destination_folder_prevents_changes_to_earlier_folders(self):
+        earlier = self.home / "Desktop" / "keep.txt"
+        earlier.parent.mkdir()
+        earlier.write_text("current desktop content", encoding="utf-8")
+        (self.backup / "Desktop" / earlier.name).write_text("backup desktop content", encoding="utf-8")
+        conflict = self.home / "Documents"
+        conflict.write_text("file blocking the destination", encoding="utf-8")
+        before = set(self.home.rglob("*"))
+
+        result = self.run_restore("y")
+
+        self.assertEqual(earlier.read_text(encoding="utf-8"), "current desktop content")
+        self.assertEqual(conflict.read_text(encoding="utf-8"), "file blocking the destination")
+        self.assertEqual(set(self.home.rglob("*")), before)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"Cannot restore {conflict}: destination is not a directory", result.stderr)
+        self.assertNotIn("Restore complete.", result.stdout)
+
+    def test_accepts_an_existing_symlink_to_a_destination_folder(self):
+        actual = self.home / "fixture-documents"
+        actual.mkdir()
+        destination = self.home / "Documents"
+        destination.symlink_to(actual)
+
+        result = self.run_restore("y")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(destination.readlink(), actual)
+        self.assertEqual((actual / self.document.name).read_text(encoding="utf-8"), "backup content")
+
     def test_existing_directory_at_file_destination_stops_restore(self):
         conflict = self.home / "Documents" / self.document.name
         conflict.mkdir(parents=True)
