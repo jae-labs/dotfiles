@@ -19,9 +19,9 @@ class BootstrapSymlinkTests(unittest.TestCase):
         self.home = Path(temp.name) / "synthetic home"
         self.home.mkdir()
 
-    def run_bootstrap(self, command, path=os.defpath):
+    def run_bootstrap(self, command, path=os.defpath, script=SCRIPT):
         return subprocess.run(
-            ["bash", str(SCRIPT), command],
+            ["bash", str(script), command],
             cwd=self.home,
             env={"HOME": str(self.home), "PATH": path, "LC_ALL": "C"},
             text=True,
@@ -60,6 +60,26 @@ class BootstrapSymlinkTests(unittest.TestCase):
         self.assertFalse(target.is_symlink())
         self.assertEqual(target.read_text(encoding="utf-8"), LOCAL_THEME)
         self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_force_install_does_not_change_home_if_a_later_source_is_missing(self):
+        target = self.create_local_theme()
+        checkout = self.home.parent / "synthetic checkout"
+        script = checkout / SCRIPT.relative_to(REPO)
+        script.parent.mkdir(parents=True)
+        script.write_bytes(SCRIPT.read_bytes())
+        theme_source = checkout / THEME
+        theme_source.parent.mkdir(parents=True)
+        theme_source.write_text("checkout theme\n", encoding="utf-8")
+        missing = checkout / ".config/gh/config.yml"
+        before = set(self.home.rglob("*"))
+
+        result = self.run_bootstrap("force-install", script=script)
+
+        self.assertFalse(target.is_symlink(), "force-install replaced the original file")
+        self.assertEqual(target.read_text(encoding="utf-8"), LOCAL_THEME)
+        self.assertEqual(set(self.home.rglob("*")), before)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"Missing dotfile source: {missing}", result.stderr)
 
     def test_force_install_keeps_a_backup_of_the_replaced_file(self):
         target = self.create_local_theme()
