@@ -18,7 +18,7 @@ REQUIRED_FOLDERS=(
 )
 
 echo "Enter the path to your Google Drive backup folder (absolute path, e.g. /Volumes/GoogleDrive/My Drive/Backup):"
-read -r BACKUP_PATH
+IFS= read -r BACKUP_PATH
 
 # Check if backup path exists and is a directory
 if [ ! -d "$BACKUP_PATH" ]; then
@@ -69,7 +69,7 @@ for folder in "${REQUIRED_FOLDERS[@]}"; do
   mkdir -p "$dest"
 
   # Copy files, skipping only symlinks in destination
-  find "$src" -type f | while read -r file; do
+  find "$src" -type f -print0 | while IFS= read -r -d '' file; do
     rel_path="${file#$src/}"
     dest_file="$dest/$rel_path"
 
