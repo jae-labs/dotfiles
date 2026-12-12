@@ -22,6 +22,7 @@ class BootstrapBackupTests(unittest.TestCase):
         self.inventory = self.script.parent / "data/macos-apps.yaml"
         self.inventory.parent.mkdir()
         self.inventory.write_text(PREVIOUS, encoding="utf-8")
+        self.inventory.chmod(0o644)
         self.bin = root / "bin"
         self.bin.mkdir()
         self.stub("find", """#!/bin/sh
@@ -56,7 +57,7 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
 
     def run_backup(self, **fixture):
         return subprocess.run(
-            ["bash", str(self.script), "backup"],
+            ["bash", "-c", 'umask 027; exec bash "$@"', "backup-fixture", str(self.script), "backup"],
             cwd=self.home,
             env={"HOME": str(self.home), "PATH": f"{self.bin}:{os.defpath}", "LC_ALL": "C", **fixture},
             text=True,
@@ -64,21 +65,21 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
             timeout=10,
         )
 
-    def test_incomplete_inventory_preserves_previous_snapshot(self):
-        for flag, diagnostic in (
-            ("FAIL_LIST", "Synthetic directory listing error"),
-            ("FAIL_METADATA", "Synthetic metadata read error"),
-        ):
-            with self.subTest(flag=flag):
-                self.inventory.write_text(PREVIOUS, encoding="utf-8")
+    def assert_incomplete_inventory_preserves_previous_snapshot(self, flag, diagnostic):
+        result = self.run_backup(**{flag: "1"})
 
-                result = self.run_backup(**{flag: "1"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(diagnostic, result.stderr)
+        self.assertEqual(self.inventory.read_text(encoding="utf-8"), PREVIOUS)
+        self.assertEqual(self.inventory.stat().st_mode & 0o777, 0o644)
+        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
+        self.assertFalse((self.home / "mackup.log").exists())
 
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn(diagnostic, result.stderr)
-                self.assertEqual(self.inventory.read_text(encoding="utf-8"), PREVIOUS)
-                self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
-                self.assertFalse((self.home / "mackup.log").exists())
+    def test_failed_app_listing_preserves_previous_snapshot(self):
+        self.assert_incomplete_inventory_preserves_previous_snapshot("FAIL_LIST", "Synthetic directory listing error")
+
+    def test_failed_metadata_read_preserves_previous_snapshot(self):
+        self.assert_incomplete_inventory_preserves_previous_snapshot("FAIL_METADATA", "Synthetic metadata read error")
 
     def test_directory_at_inventory_destination_is_not_used_for_staging(self):
         self.inventory.unlink()
@@ -92,6 +93,20 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
         self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
         self.assertFalse((self.home / "mackup.log").exists())
 
+    def test_inventory_symlink_and_its_referent_are_unchanged(self):
+        referent = self.inventory.parent.parent / "existing-inventory.yaml"
+        self.inventory.rename(referent)
+        self.inventory.symlink_to(referent)
+
+        result = self.run_backup()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"{self.inventory} is a symlink", result.stderr)
+        self.assertEqual(self.inventory.readlink(), referent)
+        self.assertEqual(referent.read_text(encoding="utf-8"), PREVIOUS)
+        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
+        self.assertFalse((self.home / "mackup.log").exists())
+
     def test_successful_inventory_replaces_snapshot_and_invokes_mackup(self):
         result = self.run_backup()
 
@@ -102,4 +117,14 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
             '  - name: "Second Fixture"\n    copyright: "Unknown"\n',
         )
         self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
+        self.assertEqual(self.inventory.stat().st_mode & 0o777, 0o644)
         self.assertEqual((self.home / "mackup.log").read_text(encoding="utf-8"), "backup\n--force\n")
+
+    def test_new_inventory_uses_caller_umask(self):
+        self.inventory.unlink()
+
+        result = self.run_backup()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.inventory.stat().st_mode & 0o777, 0o640)
+        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])

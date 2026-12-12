@@ -20,14 +20,22 @@ EOF
 }
 
 backup() (
+  if [ -L "$APPS_FILE" ]; then
+    printf 'Error: Cannot write app inventory: %s is a symlink.\n' "$APPS_FILE" >&2
+    return 1
+  fi
   if [ -d "$APPS_FILE" ]; then
     printf 'Error: Cannot write app inventory: %s is a directory.\n' "$APPS_FILE" >&2
     return 1
   fi
 
-  local staged_file
-  staged_file=$(mktemp "$SCRIPT_DIR/$DATA_DIR/.macos-apps.XXXXXX")
-  trap 'rm -f -- "$staged_file"' EXIT
+  local staged_dir staged_file
+  staged_dir=$(mktemp -d "$SCRIPT_DIR/$DATA_DIR/.macos-apps.XXXXXX")
+  staged_file="$staged_dir/macos-apps.yaml"
+  trap 'rm -f -- "$staged_file"; rmdir -- "$staged_dir"' EXIT
+  if [ -e "$APPS_FILE" ]; then
+    cp -p "$APPS_FILE" "$staged_file"
+  fi
 
   {
     echo "apps:"

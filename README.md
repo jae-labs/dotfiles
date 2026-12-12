@@ -42,7 +42,7 @@ This is the bootstrap command I run on a new laptop:
 
 The symlink installer checks that all required sources exist before creating or replacing any links in your home directory.
 
-The backup step replaces its saved macOS app inventory only after it has enumerated the apps and read their metadata successfully.
+The backup step replaces its saved macOS app inventory only after it has enumerated the apps and read their metadata successfully. The inventory path must not be a symlink or directory.
 
 ## Feedback
 
