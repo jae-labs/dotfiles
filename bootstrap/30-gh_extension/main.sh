@@ -27,7 +27,7 @@ install_extensions() {
     exit 1
   fi
   echo "Installing GitHub CLI extensions from $EXTENSIONS_FILE..."
-  while IFS= read -r extension; do
+  while IFS= read -r extension || [ -n "$extension" ]; do
     if [ -n "$extension" ] && [[ ! "$extension" =~ ^# ]]; then
       echo "Installing $extension..."
       gh extension install "$extension"
