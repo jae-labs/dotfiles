@@ -24,8 +24,8 @@ backup() (
     printf 'Error: Cannot write app inventory: %s is a symlink.\n' "$APPS_FILE" >&2
     return 1
   fi
-  if [ -d "$APPS_FILE" ]; then
-    printf 'Error: Cannot write app inventory: %s is a directory.\n' "$APPS_FILE" >&2
+  if [ -e "$APPS_FILE" ] && [ ! -f "$APPS_FILE" ]; then
+    printf 'Error: Cannot write app inventory: %s is not a regular file.\n' "$APPS_FILE" >&2
     return 1
   fi
 

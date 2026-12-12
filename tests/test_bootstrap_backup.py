@@ -1,4 +1,5 @@
 import os
+import stat
 from pathlib import Path
 import subprocess
 import tempfile
@@ -90,6 +91,20 @@ printf '%s\\n' "$@" > "$HOME/mackup.log"
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(str(self.inventory), result.stderr)
         self.assertEqual(list(self.inventory.iterdir()), [])
+        self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
+        self.assertFalse((self.home / "mackup.log").exists())
+
+    def test_named_pipe_is_rejected_before_copying(self):
+        self.inventory.unlink()
+        os.mkfifo(self.inventory)
+        self.stub("cp", "#!/bin/sh\necho 'Unexpected attempt to copy inventory' >&2\nexit 2\n")
+
+        result = self.run_backup()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"{self.inventory} is not a regular file", result.stderr)
+        self.assertNotIn("Unexpected attempt to copy inventory", result.stderr)
+        self.assertTrue(stat.S_ISFIFO(self.inventory.stat().st_mode))
         self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
         self.assertFalse((self.home / "mackup.log").exists())
 
