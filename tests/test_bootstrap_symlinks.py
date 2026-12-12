@@ -73,6 +73,35 @@ class BootstrapSymlinkTests(unittest.TestCase):
         self.assertFalse(backups[0].is_symlink())
         self.assertEqual(backups[0].read_text(encoding="utf-8"), LOCAL_THEME)
 
+    def test_install_refuses_to_replace_a_dangling_symlink(self):
+        target = self.home / THEME
+        target.parent.mkdir(parents=True)
+        previous = Path("missing-theme.yml")
+        target.symlink_to(previous)
+
+        result = self.run_bootstrap("install")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(target), result.stderr)
+        self.assertEqual(target.readlink(), previous)
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_force_install_backs_up_the_link_without_touching_its_referent(self):
+        target = self.home / THEME
+        target.parent.mkdir(parents=True)
+        previous = target.with_name("custom-theme.yml")
+        previous.write_text(LOCAL_THEME, encoding="utf-8")
+        target.symlink_to(previous.name)
+
+        result = self.run_bootstrap("force-install")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assert_link_to_repo(THEME)
+        backups = list(target.parent.glob(f"{target.name}.bak.*"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].readlink(), Path(previous.name))
+        self.assertEqual(previous.read_text(encoding="utf-8"), LOCAL_THEME)
+
     def test_dry_run_reports_work_without_creating_links_or_backups(self):
         target = self.create_local_theme()
         before = set(self.home.rglob("*"))
