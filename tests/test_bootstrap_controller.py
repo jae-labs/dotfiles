@@ -21,7 +21,7 @@ fi
 
 
 class BootstrapControllerTest(unittest.TestCase):
-    def run_install(self, fail_helper=""):
+    def run_install(self, fail_helper="", *, action="install"):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             home = root / "home"
@@ -37,7 +37,7 @@ class BootstrapControllerTest(unittest.TestCase):
                 helper.write_text(HELPER_SCRIPT, encoding="utf-8")
                 helper.chmod(0o755)
             result = subprocess.run(
-                ["bash", "./bootstrap/main.sh", "install"],
+                ["bash", "./bootstrap/main.sh", action],
                 cwd=root,
                 env={"PATH": os.defpath, "HOME": str(home), "FAIL_HELPER": fail_helper},
                 capture_output=True,
@@ -63,4 +63,20 @@ class BootstrapControllerTest(unittest.TestCase):
         self.assertEqual(
             trace,
             [f"{name} install" for name in HELPERS[:-1]] + ["50-backup backup"],
+        )
+
+    def test_force_install_passes_force_only_to_the_symlink_helper(self):
+        result, trace = self.run_install(action="force-install")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Bootstrap force installation completed successfully!", result.stdout)
+        self.assertEqual(
+            trace,
+            [
+                "10-brew install",
+                "20-mise install",
+                "30-gh_extension install",
+                "40-symlink force-install",
+                "50-backup backup",
+            ],
         )
