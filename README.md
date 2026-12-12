@@ -48,6 +48,8 @@ Before copying any files, the restore step stops if a required destination folde
 
 The Homebrew and Mise setup helpers show usage without installing either tool. Dependency setup runs only for an explicit supported action.
 
+The GitHub CLI extension installer reads the last list entry even if the file has no newline at the end.
+
 ## Feedback
 
 If you have feedback, suggestions, or improvements, please feel free to open an issue or reach out.
