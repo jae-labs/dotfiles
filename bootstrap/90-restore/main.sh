@@ -49,7 +49,9 @@ for folder in "${REQUIRED_FOLDERS[@]}"; do
 done
 echo
 printf "Proceed with restore? (y/N): "
-read -r CONFIRM
+if ! read -r CONFIRM; then
+  CONFIRM=""
+fi
 case "$CONFIRM" in
   [Yy])
     # Proceed with restore
