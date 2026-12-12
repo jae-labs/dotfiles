@@ -37,7 +37,7 @@ The goal of this repository is to create a **lean, efficient, and modern** devel
 This is the bootstrap command I run on a new laptop:
 
 ```bash
-./scripts/bootstrap/main.sh
+./bootstrap/main.sh install
 ```
 
 The symlink installer checks that all required sources exist before creating or replacing any links in your home directory.
