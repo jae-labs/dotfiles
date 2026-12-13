@@ -103,6 +103,18 @@ fi
         self.assertEqual(self.inventory.stat().st_mode & 0o777, 0o640)
         self.assertEqual(list(self.inventory.parent.iterdir()), [self.inventory])
 
+    def test_inventory_errors_stop_before_mackup(self):
+        for flag, message in (
+            ("FAIL_LIST", "Synthetic directory listing error"),
+            ("FAIL_METADATA", "Synthetic metadata read error"),
+        ):
+            with self.subTest(flag=flag):
+                result = self.run_backup(**{flag: "1"})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("Backed up app list", result.stdout)
+                self.assertFalse((self.home / "mackup.log").exists())
+
     def test_backup_propagates_mackup_failure_after_inventory_export(self):
         result = self.run_backup(FAIL_MACKUP="1")
 
