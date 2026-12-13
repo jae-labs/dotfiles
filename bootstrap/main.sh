@@ -30,7 +30,7 @@ install_dotfiles() {
   "$SCRIPT_DIR/20-mise/main.sh" install
 
   echo "Setting up GitHub CLI extensions..."
-  "$SCRIPT_DIR/30-gh_extension/main.sh" install
+  "$SCRIPT_DIR/30-gh-extension/main.sh" install
 
   echo "Setting up symlinks..."
   "$SCRIPT_DIR/40-symlink/main.sh" install
@@ -51,7 +51,7 @@ force_install_dotfiles() {
   "$SCRIPT_DIR/20-mise/main.sh" install
 
   echo "Setting up GitHub CLI extensions..."
-  "$SCRIPT_DIR/30-gh_extension/main.sh" install
+  "$SCRIPT_DIR/30-gh-extension/main.sh" install
 
   echo "Setting up symlinks with force mode..."
   "$SCRIPT_DIR/40-symlink/main.sh" force-install
@@ -72,7 +72,7 @@ upgrade_dotfiles() {
   "$SCRIPT_DIR/20-mise/main.sh" upgrade
 
   echo "Upgrading GitHub CLI extensions..."
-  "$SCRIPT_DIR/30-gh_extension/main.sh" upgrade
+  "$SCRIPT_DIR/30-gh-extension/main.sh" upgrade
 
   # Run symlink setup (to ensure links are current)
   echo "Updating symlinks..."

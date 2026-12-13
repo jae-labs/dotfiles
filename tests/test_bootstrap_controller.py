@@ -7,7 +7,7 @@ import unittest
 
 
 CONTROLLER = Path(__file__).resolve().parents[1] / "bootstrap" / "main.sh"
-HELPERS = ("10-brew", "20-mise", "30-gh_extension", "40-symlink", "50-backup")
+HELPERS = ("10-brew", "20-mise", "30-gh-extension", "40-symlink", "50-backup")
 HELPER_SCRIPT = """#!/usr/bin/env bash
 set -eu
 helper=${0%/*}
@@ -75,7 +75,7 @@ class TestBootstrapController(unittest.TestCase):
             [
                 "10-brew install",
                 "20-mise install",
-                "30-gh_extension install",
+                "30-gh-extension install",
                 "40-symlink force-install",
                 "50-backup backup",
             ],
@@ -92,7 +92,7 @@ class TestBootstrapController(unittest.TestCase):
             [
                 "10-brew upgrade",
                 "20-mise upgrade",
-                "30-gh_extension upgrade",
+                "30-gh-extension upgrade",
                 "40-symlink install",
             ],
         )
