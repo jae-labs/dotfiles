@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "bootstrap/30-gh_extension/main.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "bootstrap/30-gh-extension/main.sh"
 
 
 class TestBootstrapGhExtension(unittest.TestCase):
