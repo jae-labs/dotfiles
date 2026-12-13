@@ -12,7 +12,7 @@ EDITOR = Path("Library/Application Support/Code/User/settings.json")
 LOCAL_THEME = "local_theme: keep me\n"
 
 
-class BootstrapSymlinkTests(unittest.TestCase):
+class TestBootstrapSymlink(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="dotfiles-test-")
         self.addCleanup(temp.cleanup)

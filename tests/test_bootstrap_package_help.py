@@ -10,7 +10,7 @@ BOOTSTRAP = Path(__file__).resolve().parents[1] / "bootstrap"
 HELPERS = ("10-brew", "20-mise")
 
 
-class BootstrapPackageHelperTests(unittest.TestCase):
+class TestBootstrapPackageHelper(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-package-")
         self.addCleanup(temporary.cleanup)

@@ -10,7 +10,7 @@ HELPER = Path(__file__).resolve().parents[1] / ".local/bin/git-ssh-sign"
 PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKey"
 
 
-class GitSshSignTests(unittest.TestCase):
+class TestGitSshSign(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="git-sign-", dir="/tmp")
         self.addCleanup(self.temp.cleanup)

@@ -9,7 +9,7 @@ import unittest
 SCRIPT = Path(__file__).resolve().parents[1] / "bootstrap/30-gh_extension/main.sh"
 
 
-class BootstrapGhExtensionTests(unittest.TestCase):
+class TestBootstrapGhExtension(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-gh-extensions-")
         self.addCleanup(temporary.cleanup)

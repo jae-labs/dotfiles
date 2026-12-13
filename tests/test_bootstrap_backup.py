@@ -9,7 +9,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "bootstrap/50-backup/main.sh"
 PREVIOUS = 'apps:\n  - name: "Previously saved"\n    copyright: "Original value"\n'
 
 
-class BootstrapBackupTests(unittest.TestCase):
+class TestBootstrapBackup(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-backup-")
         self.addCleanup(temporary.cleanup)

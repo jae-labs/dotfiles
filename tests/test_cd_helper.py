@@ -9,7 +9,7 @@ import unittest
 ALIASES = Path(__file__).resolve().parents[1] / ".aliases.d/file.zsh"
 
 
-class ChangeDirectoryHelperTests(unittest.TestCase):
+class TestChangeDirectoryHelper(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-cd-")
         self.addCleanup(temporary.cleanup)
