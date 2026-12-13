@@ -12,7 +12,7 @@ REQUIRED_FOLDERS = (
 )
 
 
-class BootstrapRestoreTests(unittest.TestCase):
+class TestBootstrapRestore(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-restore-")
         self.addCleanup(temporary.cleanup)

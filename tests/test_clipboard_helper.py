@@ -8,7 +8,7 @@ import unittest
 ALIASES = Path(__file__).resolve().parents[1] / ".aliases.d/file.zsh"
 
 
-class ClipboardHelperTests(unittest.TestCase):
+class TestClipboardHelper(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-pbc-")
         self.addCleanup(temporary.cleanup)

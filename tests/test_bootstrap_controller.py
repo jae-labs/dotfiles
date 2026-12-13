@@ -20,7 +20,7 @@ fi
 """
 
 
-class BootstrapControllerTest(unittest.TestCase):
+class TestBootstrapController(unittest.TestCase):
     def run_controller(self, fail_helper="", *, action="install"):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
