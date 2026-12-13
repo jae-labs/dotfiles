@@ -51,6 +51,18 @@ printf '%s\\n' "$@"
         return subprocess.run([str(HELPER), *args], env=self.env,
                               text=True, capture_output=True, timeout=5)
 
+    def test_existing_install_link_still_invokes_signer(self):
+        installed = self.bin / "git-ssh-sign"
+        installed.symlink_to(HELPER)
+        args = ("-Y", "find-principals", "fixture with spaces")
+        for path in (installed, HELPER.with_suffix(".sh")):
+            with self.subTest(path=path):
+                result = subprocess.run([str(path), *args], env=self.env,
+                                        text=True, capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.splitlines(),
+                                 [self.env["SSH_AUTH_SOCK"], *args])
+
     def test_selected_agent_with_key_is_preferred(self):
         self.env["MATCHING_SOCKET"] = self.env["SSH_AUTH_SOCK"]
         result = self.run_helper("-Y", "sign", "-n", "git", "-f", str(self.key))
