@@ -19,6 +19,7 @@ jobs:
       contents: read
       pull-requests: read
     with:
+      install-zsh: true
       make-target: ci
       codeql-languages: '["actions", "python"]'
 
