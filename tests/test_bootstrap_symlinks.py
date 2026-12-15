@@ -9,6 +9,7 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "bootstrap/40-symlink/main.sh"
 THEME = Path(".config/eza/theme.yml")
 EDITOR = Path("Library/Application Support/Code/User/settings.json")
+CLAUDE_DOC = Path(".claude/CLAUDE.md")
 LOCAL_THEME = "local_theme: keep me\n"
 
 
@@ -45,7 +46,7 @@ class TestBootstrapSymlink(unittest.TestCase):
         for _ in range(2):
             result = self.run_bootstrap("install")
             self.assertEqual(result.returncode, 0, result.stderr)
-            for path in (THEME, EDITOR):
+            for path in (THEME, EDITOR, CLAUDE_DOC):
                 with self.subTest(path=path):
                     self.assert_link_to_repo(path)
                     self.assertEqual(list((self.home / path).parent.glob("*.bak.*")), [])
