@@ -44,6 +44,10 @@ This is the bootstrap command I run on a new laptop:
 
 If you have feedback, suggestions, or improvements, please feel free to open an issue or reach out.
 
+## Local checks
+
+With Bash, Zsh and Python 3 installed, run `make ci`. Use `make lint` for syntax checks or `make test` for the Python suite.
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/jae-labs/dotfiles?tab=contributing-ov-file).
