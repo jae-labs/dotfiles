@@ -56,7 +56,6 @@ SYMLINK_DEFINITIONS=(
   ".claude/statusline.sh"
   ".claude/hooks"
   ".claude/CLAUDE.md"
-  ".claude/skills"
 )
 
 print_symlink_info() {
