@@ -10,7 +10,6 @@ SCRIPT = REPO / "bootstrap/40-symlink/main.sh"
 THEME = Path(".config/eza/theme.yml")
 EDITOR = Path("Library/Application Support/Code/User/settings.json")
 CLAUDE_DOC = Path(".claude/CLAUDE.md")
-CLAUDE_SKILLS = Path(".claude/skills")
 LOCAL_THEME = "local_theme: keep me\n"
 
 
@@ -51,10 +50,6 @@ class TestBootstrapSymlink(unittest.TestCase):
                 with self.subTest(path=path):
                     self.assert_link_to_repo(path)
                     self.assertEqual(list((self.home / path).parent.glob("*.bak.*")), [])
-            skills_target = self.home / CLAUDE_SKILLS
-            self.assertTrue(skills_target.is_symlink(), skills_target)
-            self.assertEqual(skills_target.resolve(), (REPO / CLAUDE_SKILLS).resolve())
-            self.assertTrue((skills_target / "sre-review" / "SKILL.md").is_file())
 
     def test_install_refuses_to_replace_a_local_file(self):
         target = self.create_local_theme()

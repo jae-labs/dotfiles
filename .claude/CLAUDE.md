@@ -30,6 +30,8 @@ repositories. Explicit user instructions and repository-local `AGENTS.md` or
 - Stop and ask before destructive actions or changes that alter auth, schemas,
   public APIs, or production infrastructure.
 - Extend existing patterns before adding new tools or dependencies.
+- When one approach fails, try the next sound alternative before stopping.
+  Challenge weak assumptions early.
 - End multi-step plans with concise unresolved questions, if any.
 
 ## Simplicity and Surgical Changes
@@ -41,6 +43,9 @@ repositories. Explicit user instructions and repository-local `AGENTS.md` or
 - Match existing repository style, even when you prefer another style.
 - Delete only dead code or unused imports that your own changes created.
 - Report pre-existing dead code instead of refactoring it unasked.
+- Preserve behavior during refactors. Omit one-off migration scripts unless
+  requested (Terraform `import` and `moved` blocks are acceptable). Inspect
+  every changed file after bulk edits or codemods.
 
 ## Delivery and Verification
 
@@ -49,6 +54,8 @@ repositories. Explicit user instructions and repository-local `AGENTS.md` or
 - Never report tests, builds, or checks as passing unless you ran them after your
   last edit and observed zero failures.
 - Never replace requested application behavior with mocks, stubs, or preview pages.
+- State any scope cut upfront and confirm it before coding. Make every
+  interactive control work or mark it pending behind an agreed flag.
 - Keep `README.md` (`## Stack`, `## Quick Start`, `## Project Structure`),
   `AGENTS.md`, `Makefile`, workflows, and tests updated in the same PR.
 
@@ -57,28 +64,20 @@ repositories. Explicit user instructions and repository-local `AGENTS.md` or
 - Verify external SDKs, APIs, CLI flags, and Terraform or IaC syntax against
   pinned lockfiles or official documentation before editing code. Never guess.
 - Validate untrusted inputs at boundaries and encode outputs for their target.
+- Bound I/O with explicit timeouts and handle retries, rate limits, empty
+  states, and auth failures. Keep repeatable operations idempotent, close
+  resources explicitly, and profile before non-trivial optimization.
 - Never hardcode secrets or log credentials or unredacted PII.
 - Use `gh` CLI for GitHub metadata, PRs, and workflows.
 - Explain *why* in code comments, not *what*. Use long-form CLI flags in docs and
   reusable scripts. Never embed local `/Users/...` paths or emojis.
+- Use Mermaid for diagrams by default and keep code blocks in docs brief.
 
 ## Review Heuristics
 
 Flag these issues directly with concrete risk and a simpler alternative:
 
-- Oversized functions or files (> 500 lines; block > 1,000 lines without cause).
+- Oversized functions or files (> 500 lines, block > 1,000 lines without cause).
 - Tangled special-case branches or hidden state mutations.
 - Leaky layer boundaries or duplicated helpers where a shared utility exists.
 - Thin wrappers or abstractions that add indirection without clarity.
-
-## Personal Skills
-
-All personal skills in `~/.claude/skills/` require explicit invocation:
-
-- `sre-review`: Read-only Principal SRE PR review with operational and SLO rigor.
-- `code-audit`: Strict maintainability review focused on structural
-  simplification.
-- `system-design`: Gated NALSD architecture design with capacity, failure, and ADR
-  logs.
-- `postmortem`: Blameless incident RCA interview and Markdown write-up.
-- `deslop`: Mechanical scan-and-rewrite loop that strips AI writing tells.
