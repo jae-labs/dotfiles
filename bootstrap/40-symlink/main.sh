@@ -53,10 +53,10 @@ SYMLINK_DEFINITIONS=(
   ".local/bin/git-ssh-sign"
   "Library/Application Support/Code/User/settings.json"
   ".claude/settings.json"
-  ".claude/settings.json"
   ".claude/statusline.sh"
   ".claude/hooks"
   ".claude/CLAUDE.md"
+  ".claude/skills"
 )
 
 print_symlink_info() {
