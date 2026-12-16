@@ -32,12 +32,31 @@ The goal of this repository is to create a **lean, efficient, and modern** devel
 -   **Not a Rice**: This is not intended to be a "rice" or a theme pack. It focuses on functionality and speed over flashy aesthetics.
 -   **Modern Tools**: Utilizes modern replacements for legacy tools where appropriate (e.g., `eza`, `bat`, `fd`, `ripgrep`, `starship`, `neovim`, `zoxide`, `delta`, ...).
 
+## Stack
+
+- **Shell & Terminal:** Zsh, Bash, Tmux, Starship, Neovim
+- **Provisioning:** Homebrew, `mise`, GitHub CLI extensions, shell bootstrap scripts
+- **Testing:** Python `unittest`, Zsh/Bash syntax checks
+
 ## Quick Start
 
 This is the bootstrap command I run on a new laptop:
 
 ```bash
 ./bootstrap/main.sh install
+```
+
+## Project Structure
+
+```text
+.zshrc              primary Zsh shell configuration
+.aliases.d/         modular shell alias definitions
+.config/            application and CLI tool configurations
+.tmux.conf          Tmux configuration and local overrides
+.gitconfig          Git defaults and commit message template
+.claude/            shared Claude Code configuration and hooks
+bootstrap/          ordered macOS bootstrap scripts (Homebrew, mise, symlinks, backup/restore)
+tests/              Python unit tests for bootstrap and shell helpers
 ```
 
 ## Feedback
