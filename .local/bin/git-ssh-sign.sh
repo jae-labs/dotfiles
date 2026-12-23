@@ -1,9 +1,11 @@
 #!/bin/sh
 # git-ssh-sign: Wrapper script for Git SSH commit signing.
 # Prefer the configured SSH agent when it exposes the requested signing key.
-# Otherwise, try a local Bitwarden agent or the installed 1Password signer.
+# Otherwise, try the 1Password agent, a local Bitwarden agent, then the
+# installed 1Password signer.
 
 OP_SSH_SIGN="/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+ONEPASSWORD_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 BITWARDEN_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 BITWARDEN_STORE_SOCK="$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
 
@@ -40,14 +42,18 @@ if [ -n "$signing" ] && [ -n "$key_file" ] && [ -r "$key_file" ]; then
                 if [ -z "${SSH_AUTH_SOCK:-}" ] && [ -x "$OP_SSH_SIGN" ]; then
                     exec "$OP_SSH_SIGN" "$@"
                 fi
-                for socket in "$BITWARDEN_SOCK" "$BITWARDEN_STORE_SOCK"; do
+                for socket in "$ONEPASSWORD_SOCK" "$BITWARDEN_SOCK" "$BITWARDEN_STORE_SOCK"; do
                     if [ -S "$socket" ] && agent_has_key "$socket"; then
                         SSH_AUTH_SOCK="$socket"
                         export SSH_AUTH_SOCK
                         exec ssh-keygen "$@"
                     fi
                 done
-                echo "git-ssh-sign: no configured SSH agent or Bitwarden agent exposes the requested signing key" >&2
+                # op-ssh-sign talks to 1Password directly, e.g. when its agent socket is off.
+                if [ -x "$OP_SSH_SIGN" ]; then
+                    exec "$OP_SSH_SIGN" "$@"
+                fi
+                echo "git-ssh-sign: no configured SSH agent, 1Password agent or Bitwarden agent exposes the requested signing key" >&2
                 exit 1
             fi
             ;;

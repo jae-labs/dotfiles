@@ -26,4 +26,9 @@ bw_unlock() {
   chmod 600 "$BW_SESSION_FILE"
 }
 
-export SSH_AUTH_SOCK=/Users/$(whoami)/.bitwarden-ssh-agent.sock
+# Prefer the 1Password SSH agent; it holds the git signing key. Bitwarden is the fallback.
+if [[ -S "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ]]; then
+  export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+else
+  export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+fi
