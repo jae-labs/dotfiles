@@ -42,7 +42,7 @@ MANPAGER='less -X'
 
 [tools]
 # IaC and Configuration management tools versions
-terraform = "1.16.3"
+terraform = "1.17.3"
 terragrunt = "1.1.5"
 ansible = { version = "14.4.0", pipx_args = "--include-deps" }
 
@@ -146,7 +146,7 @@ bottom = "0.14.9"
 
 # Databases
 sqlite = "3.53.4"
-"ubi:incident-io/inc" = "latest"
+"github:incident-io/inc" = "latest"
 
 [settings]
 auto_install = true

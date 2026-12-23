@@ -77,6 +77,16 @@ printf '%s\\n' "$@"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines()[0], bitwarden)
 
+    def test_falls_back_to_1password_agent_before_bitwarden(self):
+        bitwarden = self.bitwarden_socket()
+        onepassword = self.bitwarden_socket(
+            "Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock")
+        self.env["MATCHING_SOCKET"] = onepassword
+        result = self.run_helper("-Y", "sign", "-f", str(self.key))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines()[0], onepassword)
+        self.assertNotEqual(onepassword, bitwarden)
+
     def test_falls_back_to_store_socket_when_first_has_no_key(self):
         self.bitwarden_socket()
         bitwarden = self.bitwarden_socket(
@@ -86,12 +96,14 @@ printf '%s\\n' "$@"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines()[0], bitwarden)
 
+    @unittest.skipIf(os.access("/Applications/1Password.app/Contents/MacOS/op-ssh-sign",
+                               os.X_OK), "local 1Password signer is installed")
     def test_missing_key_fails_instead_of_invoking_signer(self):
         self.bitwarden_socket()
         result = self.run_helper("-Y", "sign", "-f", str(self.key))
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
-        self.assertIn("no configured SSH agent or Bitwarden agent exposes", result.stderr)
+        self.assertIn("no configured SSH agent, 1Password agent or Bitwarden agent exposes", result.stderr)
 
     def test_private_key_and_other_operations_are_passed_through(self):
         self.key.write_text("-----BEGIN OPENSSH PRIVATE KEY-----\n")
