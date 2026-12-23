@@ -3,11 +3,14 @@
   "extends": [
     "github>jae-labs/.github"
   ],
+  "ignorePaths": [
+    ".config/nvim/testing/**"
+  ],
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": [
-        "^bootstrap/10-brew/data/Brewfile$"
+      "managerFilePatterns": [
+        "/^bootstrap/10-brew/data/Brewfile$/"
       ],
       "matchStrings": [
         "brew\\s+\"python@(?<currentValue>\\d+\\.\\d+)\""
@@ -18,8 +21,8 @@
     },
     {
       "customType": "regex",
-      "fileMatch": [
-        "^bootstrap/10-brew/data/Brewfile$"
+      "managerFilePatterns": [
+        "/^bootstrap/10-brew/data/Brewfile$/"
       ],
       "matchStrings": [
         "brew\\s+\"postgresql@(?<currentValue>\\d+)\""
