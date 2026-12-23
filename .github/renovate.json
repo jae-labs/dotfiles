@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>jae-labs/.github"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "fileMatch": [
+        "^bootstrap/10-brew/data/Brewfile$"
+      ],
+      "matchStrings": [
+        "brew\\s+\"python@(?<currentValue>\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "python-version",
+      "depNameTemplate": "python",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+)"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": [
+        "^bootstrap/10-brew/data/Brewfile$"
+      ],
+      "matchStrings": [
+        "brew\\s+\"postgresql@(?<currentValue>\\d+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "postgres",
+      "extractVersionTemplate": "^(?<version>\\d+)"
+    }
+  ]
+}
