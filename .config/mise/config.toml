@@ -81,7 +81,7 @@ bun = "1.5.0"
 
 # CI/CD
 goreleaser = "2.20.7"
-"github:rwx-cloud/cli" = { version = "3.40.0", exe = "rwx" }
+"github:rwx-cloud/cli" = { version = "3.40.0", rename_exe = "rwx" }
 
 # Web testing
 "npm:playwright" = "1.66.1"
