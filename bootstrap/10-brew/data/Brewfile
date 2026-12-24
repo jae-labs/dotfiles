@@ -321,7 +321,7 @@ brew "pinentry-mac"
 # Fast, disk space efficient package manager
 brew "pnpm"
 # Object-relational database system
-brew "postgresql@18"
+brew "postgresql@19"
 # Go support for Google's protocol buffers
 brew "protoc-gen-go"
 # Compression/decompression library aiming for high speed
