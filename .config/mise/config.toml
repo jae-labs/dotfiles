@@ -92,7 +92,7 @@ cowsay = "1.6.0"
 # File management
 fd = "10.5.2"
 eza = "0.23.5"
-ripgrep = "15.2.0"
+ripgrep = "16.0.0"
 zoxide = "0.11.0"
 yazi = "26.9.1"
 dust = "1.2.8"
