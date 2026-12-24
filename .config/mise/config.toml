@@ -44,7 +44,7 @@ MANPAGER='less -X'
 # IaC and Configuration management tools versions
 terraform = "1.17.3"
 terragrunt = "1.2.4"
-ansible = { version = "14.7.0", pipx_args = "--include-deps" }
+ansible = { version = "15.1.0", pipx_args = "--include-deps" }
 
 # Programming languages and tools
 ruby = "4.0.10"
