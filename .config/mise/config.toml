@@ -143,7 +143,7 @@ gum = "2.0.2"
 
 # OS
 "cargo:procs" = "0.14.12"
-bottom = "0.15.0"
+bottom = "0.16.0"
 
 # Databases
 sqlite = "3.55.0"
