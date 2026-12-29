@@ -99,7 +99,7 @@ yazi = "26.9.1"
 dust = "1.2.8"
 
 # Cloud
-aws = { version = "2.44.8", symlink_bins = "true" }
+aws = { version = "2.44.9", symlink_bins = "true" }
 oci = "3.99.1"
 gcloud = "585.0.0"
 
