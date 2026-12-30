@@ -132,7 +132,7 @@ jq = "1.8.2"
 jless = "0.9.0"
 
 # Diff
-delta = "0.26.2"
+delta = "0.26.3"
 difftastic = "0.72.0"
 
 # Git
