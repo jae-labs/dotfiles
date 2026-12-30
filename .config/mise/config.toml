@@ -82,7 +82,7 @@ bun = "1.5.0"
 
 # CI/CD
 goreleaser = "2.20.7"
-"github:rwx-cloud/cli" = { version = "3.40.0", rename_exe = "rwx" }
+"github:rwx-cloud/cli" = { version = "3.41.0", rename_exe = "rwx" }
 
 # Web testing
 "npm:playwright" = "1.66.1"
@@ -99,7 +99,7 @@ yazi = "26.9.1"
 dust = "1.2.8"
 
 # Cloud
-aws = { version = "2.44.9", symlink_bins = "true" }
+aws = { version = "2.44.10", symlink_bins = "true" }
 oci = "3.99.1"
 gcloud = "585.0.0"
 
@@ -117,7 +117,7 @@ kubectx = "0.11.0"
 kustomize = "5.8.3"
 
 # AI
-"npm:skills" = "1.13.0"
+"npm:skills" = "1.13.1"
 
 # Password Managers
 "npm:@bitwarden/cli" = "2026.11.2"
@@ -132,7 +132,7 @@ jq = "1.8.2"
 jless = "0.9.0"
 
 # Diff
-delta = "0.25.0"
+delta = "0.26.2"
 difftastic = "0.72.0"
 
 # Git
